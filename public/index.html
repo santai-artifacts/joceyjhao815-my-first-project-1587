@@ -1128,6 +1128,81 @@ async function doSearch(q) {
   `;
 }
 
+// ── Review Event Handlers ────────────────────────────────────────────
+let currentHoverRating = 0;
+let currentSelectedRating = 0;
+
+// Star hover effect
+document.getElementById('stars-input').addEventListener('mouseover', (e) => {
+  if (e.target.dataset.rating) {
+    currentHoverRating = parseInt(e.target.dataset.rating);
+    updateStarInputs();
+  }
+});
+
+document.getElementById('stars-input').addEventListener('mouseout', () => {
+  currentHoverRating = 0;
+  updateStarInputs();
+});
+
+document.getElementById('stars-input').addEventListener('click', (e) => {
+  if (e.target.dataset.rating) {
+    currentSelectedRating = parseInt(e.target.dataset.rating);
+    updateStarInputs();
+  }
+});
+
+function updateStarInputs() {
+  const stars = document.querySelectorAll('.star-input');
+  stars.forEach((btn, idx) => {
+    const rating = idx + 1;
+    btn.style.color = (rating <= currentSelectedRating || (rating <= currentHoverRating && currentSelectedRating === 0)) ? '#fbbf24' : 'var(--surface2)';
+  });
+}
+
+// Submit review button
+document.getElementById('submit-review-btn').addEventListener('click', async () => {
+  if (!state.currentAlbum) return;
+
+  const author = document.getElementById('review-author').value.trim();
+  const comment = document.getElementById('review-comment').value.trim();
+  const rating = currentSelectedRating;
+
+  if (!author) {
+    toast('Please enter your name');
+    document.getElementById('review-author').focus();
+    return;
+  }
+
+  if (rating === 0) {
+    toast('Please rate this album');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/albums/${state.currentAlbum.id}/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ author, rating, comment: comment || null })
+    });
+
+    if (res.ok) {
+      document.getElementById('review-author').value = '';
+      document.getElementById('review-comment').value = '';
+      currentSelectedRating = 0;
+      currentHoverRating = 0;
+      updateStarInputs();
+      await renderReviews(state.currentAlbum.id);
+      toast('Review submitted!');
+    } else {
+      toast('Failed to submit review');
+    }
+  } catch (e) {
+    console.error('Failed to submit review:', e);
+    toast('Failed to submit review');
+  }
+});
+
 // ── Keyboard ─────────────────────────────────────────────────────────
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeModal();

@@ -130,7 +130,7 @@ app.get("/api/search", (c) => {
 });
 
 // ── Static ────────────────────────────────────────────────────────────
-app.get("*", serveStatic({ root: `${import.meta.dir}/public` }));
+app.get("*", serveStatic({ root: '/workspace/public' }));
 app.get("*", (c) => c.redirect("/"));
 
 export default { port: process.env.PORT || 3000, fetch: app.fetch };
