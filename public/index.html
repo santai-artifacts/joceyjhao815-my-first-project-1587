@@ -357,6 +357,199 @@
     }
     .icon-btn:hover { color: var(--danger); }
 
+    /* ── Reviews ──────────────────────────────────────────────────────── */
+    .reviews-section {
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .reviews-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .reviews-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .avg-rating-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 600;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .avg-rating-display .stars {
+      color: #fbbf24;
+    }
+
+    .avg-rating-display .count {
+      font-size: 14px;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .review-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .review-form h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .stars-input {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .star-input {
+      font-size: 28px;
+      color: var(--surface2);
+      cursor: pointer;
+      transition: color .15s;
+      background: none;
+      border: none;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .star-input.active, .star-input:hover {
+      color: #fbbf24;
+    }
+
+    .review-form-inputs {
+      display: grid;
+      gap: 16px;
+    }
+
+    .review-form-inputs > div {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .review-form-inputs label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .review-form-inputs input,
+    .review-form-inputs textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .review-form-inputs input:focus,
+    .review-form-inputs textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .submit-review-btn {
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity .15s;
+      margin-top: 8px;
+    }
+
+    .submit-review-btn:hover {
+      opacity: .85;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .review-card .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .review-author {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .review-author-name {
+      color: var(--text);
+    }
+
+    .review-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .review-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #fbbf24;
+      font-size: 12px;
+    }
+
+    .review-content {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .delete-review-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    .delete-review-btn:hover {
+      color: var(--danger);
+      background: var(--surface2);
+    }
+
     /* ── Empty / Home ── */
     .home-screen {
       flex: 1;
@@ -626,6 +819,7 @@ async function selectAlbum(id) {
   const data = await api.get(`/api/albums/${id}`);
   state.currentAlbum = data.album;
   renderAlbumView(data.album, data.tracks);
+  renderReviews(id);
 }
 
 function renderAlbumView(album, tracks) {
@@ -677,6 +871,39 @@ function renderAlbumView(album, tracks) {
         </div>
       `).join('')}
     </div>
+
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <div class="reviews-title">Reviews</div>
+        <div class="avg-rating-display">
+          <span class="stars" id="album-avg-stars">☆☆☆☆☆</span>
+          <span id="album-avg-rating">0.0</span>
+          <span class="count" id="album-review-count">(0 reviews)</span>
+        </div>
+      </div>
+      <div class="review-form">
+        <h3>Leave a Review</h3>
+        <div class="stars-input" id="stars-input">
+          <button class="star-input" data-rating="1">★</button>
+          <button class="star-input" data-rating="2">★</button>
+          <button class="star-input" data-rating="3">★</button>
+          <button class="star-input" data-rating="4">★</button>
+          <button class="star-input" data-rating="5">★</button>
+        </div>
+        <div class="review-form-inputs">
+          <div>
+            <label>Your Name</label>
+            <input type="text" id="review-author" placeholder="Enter your name" maxlength="50" />
+          </div>
+          <div>
+            <label>Comment</label>
+            <textarea id="review-comment" rows="3" placeholder="What did you think about this album?"></textarea>
+          </div>
+        </div>
+        <button class="submit-review-btn" id="submit-review-btn">Submit Review</button>
+      </div>
+      <div class="review-list" id="review-list"></div>
+    </div>
   `;
 }
 
@@ -704,6 +931,63 @@ async function deleteTrack(id, albumId) {
   await api.del(`/api/tracks/${id}`);
   toast('Track removed');
   selectAlbum(albumId);
+}
+
+// ── Reviews ──────────────────────────────────────────────────────────
+async function fetchAlbumReviews(albumId) {
+  try {
+    const res = await fetch(`/api/albums/${albumId}/reviews`);
+    const data = await res.json();
+    return data.albumReviews || [];
+  } catch (e) {
+    console.error('Failed to fetch reviews:', e);
+    return [];
+  }
+}
+
+async function renderReviews(albumId) {
+  const reviews = await fetchAlbumReviews(albumId);
+  const avgRating = reviews.length > 0
+    ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
+    : '0.0';
+  const avgStars = createRatingStars(parseFloat(avgRating));
+  const count = reviews.length;
+
+  document.getElementById('album-avg-rating').textContent = avgRating;
+  document.getElementById('album-avg-stars').textContent = avgStars;
+  document.getElementById('album-review-count').textContent = `(${count} review${count !== 1 ? 's' : ''})`;
+
+  const list = document.getElementById('review-list');
+  if (reviews.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">No reviews yet. Be the first to review!</div>';
+  } else {
+    list.innerHTML = reviews.map(r => `
+      <div class="review-card" data-review-id="${r.id}">
+        <div class="review-header">
+          <span class="review-author"><span class="review-author-name">${esc(r.author)}</span></span>
+          <span class="review-date">${new Date(r.created_at).toLocaleDateString()}</span>
+        </div>
+        <div class="review-rating">
+          ${createRatingStars(r.rating)}
+          <span style="margin-left:4px;color:#fbbf24">${r.rating}/5</span>
+        </div>
+        <div class="review-content">${r.comment || '<em>No comment</em>'}</div>
+        <button class="delete-review-btn" onclick="deleteReview(${r.id}, ${albumId})">Delete</button>
+      </div>
+    `).join('');
+  }
+}
+
+function createRatingStars(rating) {
+  const filled = Math.round(rating);
+  return '★'.repeat(filled) + '☆'.repeat(5 - filled);
+}
+
+async function deleteReview(reviewId, albumId) {
+  if (!confirm('Delete this review?')) return;
+  await api.del(`/api/reviews/${reviewId}`);
+  toast('Review deleted');
+  renderReviews(albumId);
 }
 
 // ── Modal ────────────────────────────────────────────────────────────
